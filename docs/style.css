@@ -244,10 +244,15 @@ h1 span {
 body {
   --column: min(92vw, 1160px);
   --gap: 16px;
+  --review-height: 508px;
   grid-template-columns:
     1fr repeat(3, minmax(0, calc((var(--column) - 2 * var(--gap)) / 3)))
     1fr;
   column-gap: var(--gap);
+}
+/* Allow the card row to reach the viewport center at the end of the page. */
+body:has(#reflection:not([hidden])) {
+  padding-bottom: max(32px, (100dvh - var(--review-height)) / 2);
 }
 .title,
 #notice {
@@ -274,7 +279,7 @@ header {
 }
 #record {
   grid-column: 3;
-  min-height: 508px;
+  min-height: var(--review-height);
   background: var(--player);
   padding: 22px;
   display: flex;
@@ -771,6 +776,9 @@ body:has(#record[hidden]) #save {
   }
 }
 @media (max-width: 850px) {
+  body:has(#reflection:not([hidden])) {
+    padding-bottom: clamp(40px, 12svh, 120px);
+  }
   body {
     display: flex;
     flex-direction: column;
