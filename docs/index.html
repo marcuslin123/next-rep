@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en" data-mode="demo">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Next Rep · Call review</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <div class="hero">
+      <header>
+        <nav>
+          <strong class="logo"
+            ><svg viewBox="0 0 42 36" width="40" height="35" aria-hidden="true">
+              <path
+                d="M4 26 12 10M13 31 26 5M27 25l7-14"
+                stroke="currentColor"
+                stroke-width="7"
+                stroke-linecap="round"
+              /></svg
+            >Next Rep</strong
+          >
+          <span id="mode">Demo</span
+          ><button
+            id="theme"
+            aria-label="Switch to dark mode"
+            title="Switch theme"
+          ></button
+          ><button class="quiet" id="memory">
+            <span data-icon="book"></span>Coaching memory
+          </button>
+        </nav>
+      </header>
+      <div class="stage">
+        <div id="notice" role="status" hidden></div>
+        <div class="title">
+          <div>
+            <h1 id="heading">
+              Make your next call<br /><span>better than the last.</span>
+            </h1>
+            <p id="intro"></p>
+          </div>
+        </div>
+        <section id="record">
+          <canvas id="orb" width="600" height="600" aria-hidden="true"></canvas>
+          <select id="type" aria-label="Call type">
+            <option>Cold call</option>
+            <option>Discovery</option>
+            <option>Lead qualification</option>
+            <option>Prospecting follow-up</option>
+          </select>
+          <div id="upload" hidden>
+            <input
+              type="file"
+              id="file"
+              accept="audio/*,.m4a,.mp3,.wav,.webm"
+              hidden
+            />
+            <button id="drop">
+              <span data-icon="upload"></span><b>Choose a recording</b
+              ><small
+                >or drop an audio file here · MP3, WAV, M4A · up to 30
+                min</small
+              >
+            </button>
+            <button id="sample" class="link">
+              <span data-icon="play"></span>Try a sample call
+            </button>
+          </div>
+          <div id="player" hidden>
+            <div class="row">
+              <div class="source">
+                <span data-icon="mic"></span><b id="filename"></b>
+              </div>
+              <div id="speakers" hidden>
+                <span>Morgan · Rep</span><span>Chris · Prospect</span>
+              </div>
+              <button class="link" id="remove">Remove</button>
+            </div>
+            <div class="controls">
+              <div class="transport">
+                <button
+                  id="prev"
+                  aria-label="Back 5 seconds"
+                  title="Back 5 seconds"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                  >
+                    <path d="M3 10A9 9 0 1 1 4 17M3 4v6h6" />
+                  </svg></button
+                ><button id="play" aria-label="Play"></button
+                ><button
+                  id="next"
+                  aria-label="Forward 5 seconds"
+                  title="Forward 5 seconds"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                  >
+                    <path d="M21 10A9 9 0 1 0 20 17M21 4v6h-6" />
+                  </svg>
+                </button>
+              </div>
+              <div class="wave">
+                <canvas></canvas
+                ><input
+                  type="range"
+                  aria-label="Seek"
+                  min="0"
+                  step=".01"
+                  value="0"
+                />
+              </div>
+              <div class="times">
+                <span id="current">0:00</span> / <span id="duration"></span>
+              </div>
+              <button id="speed" aria-label="Playback speed">1×</button>
+            </div>
+            <audio></audio>
+          </div>
+          <p id="warning" role="alert"></p>
+        </section>
+      </div>
+    </div>
+    <main>
+      <div class="layout">
+        <div class="left">
+          <section class="card" id="conversation" hidden>
+            <canvas
+              class="mosaic"
+              width="24"
+              height="30"
+              aria-hidden="true"
+            ></canvas>
+            <div class="sheet">
+              <h2><span data-icon="chat"></span>Transcript</h2>
+              <div id="turns"></div>
+            </div>
+          </section>
+          <section id="feedback" hidden></section>
+        </div>
+        <div class="notes">
+          <canvas
+            id="mosaic"
+            class="mosaic"
+            width="16"
+            height="22"
+            aria-hidden="true"
+          ></canvas>
+          <section class="card" id="reflection">
+            <h2><span data-icon="pen"></span>Your reflection</h2>
+            <label
+              >What went well?<textarea
+                id="good"
+                maxlength="600"
+                placeholder="What would you do again?"
+              ></textarea>
+            </label>
+            <label
+              >What would you change?<textarea
+                id="better"
+                maxlength="600"
+                placeholder="What could you try next time?"
+              ></textarea>
+            </label>
+            <details>
+              <summary>Add context</summary>
+              <textarea
+                aria-label="Context"
+                id="context"
+                maxlength="600"
+                placeholder="Anything the recording won’t explain…"
+              ></textarea>
+            </details>
+            <div class="actions">
+              <button class="primary" id="analyze">
+                <span data-icon="spark"></span>Get feedback</button
+              ><button class="link" id="manual">Use my own takeaways</button>
+            </div>
+          </section>
+        </div>
+        <section id="save" class="card" hidden>
+          <h2>Take it into the next call</h2>
+          <p>
+            Edit these reminders before saving. Keep names and prospect details
+            out.
+          </p>
+          <label
+            >Keep doing<textarea id="repeat" maxlength="220"></textarea>
+          </label>
+          <label>Try next<textarea id="test" maxlength="220"></textarea></label>
+          <details open>
+            <summary>Update coaching memory</summary>
+            <p>
+              Keep the habits that still apply. Remove anything you’ve outgrown.
+            </p>
+            <label
+              >Strengths<textarea id="strengths" maxlength="600"></textarea>
+            </label>
+            <label
+              >Working on<textarea id="growth" maxlength="600"></textarea>
+            </label>
+          </details>
+          <p id="saveError" role="alert"></p>
+          <div class="actions">
+            <button class="primary" id="finish">Save &amp; finish</button
+            ><button class="link" id="back">Back to reflection</button>
+          </div>
+        </section>
+      </div>
+      <aside>
+        <div class="focus">
+          <canvas
+            class="mosaic"
+            width="24"
+            height="30"
+            aria-hidden="true"
+          ></canvas>
+          <div>
+            <h2>For your next call</h2>
+            <h3><span data-icon="check"></span>Keep doing</h3>
+            <p id="lastKeep"></p>
+            <h3><span data-icon="arrow"></span>Try next</h3>
+            <p id="lastTry"></p>
+          </div>
+        </div>
+      </aside>
+    </main>
+    <dialog>
+      <form method="dialog">
+        <div class="row">
+          <h2>Coaching memory</h2>
+          <button aria-label="Close" class="quiet">✕</button>
+        </div>
+        <p id="memoryHint"></p>
+        <label>Strengths<textarea id="ms" maxlength="600"></textarea></label
+        ><label>Working on<textarea id="mg" maxlength="600"></textarea></label>
+        <div class="actions">
+          <button type="button" class="primary" id="update">Save memory</button
+          ><button type="button" class="link" id="clear">
+            Clear all memory
+          </button>
+        </div>
+        <p id="memError" role="alert"></p>
+      </form>
+    </dialog>
+  </body>
+</html>
